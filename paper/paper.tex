@@ -1,0 +1,339 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.8}
+\hypersetup{pdftitle={Rough permeability reverses the FNO--U-Net ranking in Darcy flow}}
+
+\newcommand{\FNOt}{FNO\textsubscript{12}}
+\newcommand{\FNOtt}{FNO\textsubscript{32}}
+
+\title{Rough permeability reverses the FNO--U-Net ranking in Darcy flow}
+\author{Anonymous authors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which architecture is the better Darcy-flow surrogate, a Fourier neural
+operator (FNO) or a U-Net? We find that the answer depends on the spatial scale
+of the permeability. We train both on ten paired input distributions whose
+correlation length $\ell$ ranges from 0.4 to 0.025, using smooth and
+piecewise-constant coefficients. At $\ell=0.4$ the FNO is more accurate than
+U-Net on every one of 200 smooth test fields. At $\ell=0.025$ U-Net is more
+accurate on every one. The same reversal occurs with coefficient jumps, in
+every training seed, and the crossover lies between $\ell\approx0.2$ and
+$0.1$. The FNO's disadvantage does not come from spectral truncation. A
+32-mode FNO that keeps every Fourier coefficient on the training grid closes
+only 17--35\% of the gap, and its remaining error is concentrated in the
+lowest frequencies of the pressure. Short correlation lengths make the
+target easier, because the pressure approaches a homogenized profile.
+Relative to that easier target, the FNO's skill on smooth fields degrades
+16-fold across the range and U-Net's only 2.4-fold. A Darcy benchmark that
+samples a single correlation length can therefore support either ranking.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+FNOs and U-Nets are the two most common baselines for learning the Darcy
+map from permeability to pressure \cite{li,raonic}. Benchmarks typically
+draw the permeability from a single distribution and report a single
+ranking. Real permeability fields, however, vary enormously in spatial
+structure, from a few domain-spanning channels to many small patches with
+the same one-point statistics. If the ranking depends on that structure,
+a single-distribution benchmark tells a practitioner little about which
+model to use.
+
+We test this directly. A shared Gaussian field with correlation length
+$\ell$ is transformed into either a smooth or a two-valued permeability,
+giving ten input distributions. Every test index uses the same underlying
+noise in all ten, so all comparisons are paired across models, scales and
+families. Each architecture is trained and tested within each
+distribution. We report four findings.
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{The ranking reverses with scale} (Section~\ref{sec:reversal}).
+The FNO wins on long correlation lengths and U-Net wins on short ones. At
+the extremes the reversal is close to total, field by field. It holds for
+both coefficient families and in every seed.
+\item \textbf{Spectral truncation is not the cause} (Section~\ref{sec:modes}).
+Removing the FNO's mode truncation recovers at most about a third of the
+gap. What remains is error in the large-scale pressure.
+\item \textbf{The target gets easier, but the FNO loses skill much faster}
+(Section~\ref{sec:skill}). Normalizing by a trivial mean-field predictor
+separates target difficulty from model skill. On smooth inputs the FNO's
+relative skill degrades about seven times more than U-Net's.
+\item \textbf{The FNO alone transfers across grids} (Section~\ref{sec:grid}).
+Applied unchanged to $4\times$ finer grids, both FNOs keep their accuracy,
+while U-Net fails.
+\end{enumerate}
+
+%=====================================================================
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Problem and data.}
+We learn the map from $\log a$ to the pressure $u$, where
+$-\nabla\cdot(a\nabla u)=1$ on $[0,1]^2$ and $u=0$ on the boundary. White
+noise is filtered with a periodized squared-exponential spectrum to give a
+unit-variance Gaussian field $G_\ell$, with
+$\ell\in\{0.4,0.2,0.1,0.05,0.025\}$. The smooth family uses
+$a=\exp\{(\log10)\,G_\ell/4\}$. The piecewise-constant family sets $a=12$
+where $G_\ell\ge0$ and $a=3$ elsewhere. Within a family, $\ell$ changes the
+spatial scale but not the one-point distribution. Fields are solved on a
+$256^2$ grid. Models train on the nested $64^2$ restriction, with 900
+training, 100 validation and 200 test fields per distribution.
+
+\paragraph{Models.}
+Both FNOs have four Fourier layers of width 32, with 12 or 32 modes per
+axis (\FNOt, 1.2\,M parameters; \FNOtt, 8.4\,M) \cite{li}. On a $64^2$ grid,
+32 modes per axis retain every Fourier coefficient except one Nyquist
+column, so \FNOtt{} is effectively untruncated. The U-Net has 19.6\,M
+parameters \cite{ronneberger}. Each model trains until validation loss
+plateaus, which all 132 fits reached. We test the validation-best
+checkpoint in FP32.
+
+\paragraph{Evaluation.}
+For model $m$, seed $s$ and test field $i$, $r_{msi}$ is the relative $L^2$
+error. The gap $\Delta=\overline{r}_{\mathrm{FNO}}-\overline{r}_{\mathrm{U\text{-}Net}}$
+averages over seeds and fields, so negative values favor the FNO. Seeds 0--2
+cover all ten distributions. Seven more seeds were added at two
+piecewise-constant settings next to the crossover. Intervals are paired
+95\% bootstrap intervals over fields and seeds (10{,}000 draws). The
+hypotheses on the trend (H1), mode recovery (H2) and the effect of jumps
+(H3) were registered before the main scan. The code, the per-field test
+errors of all 132 models and the scripts that recompute every reported number
+are released with the paper.
+
+%=====================================================================
+\section{Finding 1: the ranking reverses as the permeability gets rougher}
+\label{sec:reversal}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_reversal.pdf}
+\caption{Left and center: mean test error of the three models in each
+distribution (three seeds, 200 paired fields). Right: share of the 200
+paired test fields on which U-Net's seed-averaged error is lower than
+\FNOt's. The horizontal line marks 50\%.}
+\label{fig:reversal}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Paired gap $\Delta_{12}$ (\FNOt{} minus U-Net) with 95\% interval, and
+the share of test fields on which U-Net is more accurate. Three seeds.}
+\label{tab:reversal}
+\begin{tabular}{rrrrcrrr}
+\toprule
+& \multicolumn{3}{c}{Smooth} && \multicolumn{3}{c}{Piecewise constant} \\
+\cmidrule{2-4}\cmidrule{6-8}
+$\ell$ & $\Delta_{12}$ & 95\% CI & U-Net wins && $\Delta_{12}$ & 95\% CI & U-Net wins \\
+\midrule
+0.4   & $-0.0079$ & $[-0.0113,-0.0053]$ & 0\%   && $-0.0034$ & $[-0.0058,-0.0010]$ & 13\% \\
+0.2   & $-0.0010$ & $[-0.0034,+0.0011]$ & 43\%  && $-0.0017$ & $[-0.0051,+0.0019]$ & 38\% \\
+0.1   & $+0.0039$ & $[+0.0016,+0.0063]$ & 94\%  && $-0.0005$ & $[-0.0057,+0.0032]$ & 68\% \\
+0.05  & $+0.0055$ & $[+0.0020,+0.0091]$ & 98\%  && $+0.0047$ & $[+0.0033,+0.0061]$ & 94\% \\
+0.025 & $+0.0076$ & $[+0.0048,+0.0105]$ & 100\% && $+0.0053$ & $[+0.0043,+0.0062]$ & 98\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:reversal} and Table~\ref{tab:reversal} show the central
+result. On long-scale smooth permeability ($\ell=0.4$), \FNOt{} has a third
+of U-Net's error (0.0041 against 0.0120). On short-scale permeability
+($\ell=0.025$) the order is reversed, with U-Net at 0.0058 and \FNOt{} at
+0.0134. The gap increases monotonically at every step from long to short
+$\ell$, in both families. Its slope against $\log\ell$ on smooth inputs is
+$-0.0054$ (95\% CI $[-0.0073,-0.0036]$), confirming H1.
+
+\paragraph{The reversal holds field by field.}
+The average hides how complete the switch is. At smooth $\ell=0.4$, U-Net
+is more accurate on none of the 200 test fields, and at $\ell=0.025$ it is
+more accurate on all 200 (Figure~\ref{fig:reversal}, right). The two-valued
+family shows the same pattern, going from 13\% to 98\%. The reversal does not
+depend on a few hard fields. It changes which model wins on almost every
+input.
+
+\paragraph{The reversal holds in every seed.}
+Each of the three training seeds individually gives a negative gap at
+$\ell=0.4$ and a positive gap at $\ell\le0.05$ in both families. For smooth
+inputs the per-seed gaps are $-0.0085$, $-0.0074$ and $-0.0077$ at
+$\ell=0.4$, and $+0.0084$, $+0.0063$ and $+0.0082$ at $\ell=0.025$.
+
+\paragraph{Where the crossover lies.}
+Interpolating in $\log\ell$, the gap first crosses zero at $\ell=0.17$
+for smooth and $\ell=0.09$ for piecewise-constant permeability. The
+difference has a 95\% interval of $[-0.07,0.12]$, so we cannot show that
+jumps move the crossover (H3 not supported). In practical terms, the
+crossover lies between $\ell\approx0.2$ and $0.1$, about a tenth to a
+fifth of the domain width, for both families. Ten seeds at piecewise
+$\ell=0.1$ give a gap of $+0.0007$ ($[-0.0025,0.0037]$), effectively a tie,
+although U-Net already wins on 68\% of fields there. At $\ell=0.05$ ten
+seeds give $+0.0047$ ($[0.0039,0.0054]$), a clear U-Net win.
+
+\paragraph{The two models move in opposite directions.}
+The reversal is not one model degrading faster than the other. As $\ell$
+shrinks, the FNO's error rises (smooth: 0.0041 to 0.0134) while U-Net's
+error \emph{falls} (0.0120 to 0.0058). Section~\ref{sec:skill} explains
+this asymmetry.
+
+%=====================================================================
+\section{Finding 2: the FNO's deficit is not a spectral-truncation effect}
+\label{sec:modes}
+
+The natural explanation for the FNO's weakness on rough inputs is that it
+truncates high Fourier modes. Our data rule this out as the main cause.
+\FNOtt{} keeps essentially the full spectrum of the training grid and has
+seven times the parameters of \FNOt. It still trails U-Net at every
+$\ell\le0.05$ in both families, and at $\ell=0.1$ on smooth inputs. At smooth $\ell=0.025$ it recovers 35\% of \FNOt's gap
+(95\% CI $[20\%,52\%]$), and at $\ell=0.05$ only 17\% ($[-40\%,45\%]$), short
+of the half-gap recovery predicted by H2. On two-valued inputs the two FNOs
+stay within 0.003 of each other at every length.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.82\linewidth]{figures/fig_bands.pdf}
+\caption{Excess error of each FNO over U-Net at $\ell=0.025$, split into radial
+Fourier bands of the residual (mean squared relative error, three seeds).
+Adding modes removes the excess in the middle bands. The lowest band
+remains the largest source of excess.}
+\label{fig:bands}
+\end{figure}
+
+A spectral decomposition of the residuals shows where the FNO's remaining
+error lies (Figure~\ref{fig:bands}). Each residual is split into radial
+bands, normalized by the field's pressure energy, so that the bands sum to
+the squared relative error. Going from 12 to 32 modes removes almost all of
+the FNO's excess in bands $[8,32)$, the frequencies most affected by
+truncation. The lowest band $[0,4)$ remains the largest source of excess,
+which holds 81\% of \FNOtt's remaining excess on smooth inputs and 56\% on
+two-valued inputs. The FNO's problem on rough permeability is getting the
+\emph{large-scale} pressure right. Fine output detail is not the issue.
+
+This is consistent with the physics. At $\ell=0.025$, 28.7\% of the
+two-valued permeability's fluctuation energy lies at radial wavenumbers
+$|k|\ge16$, but only 0.023\% of the pressure energy does. The pressure is
+smooth even when the input is rough. What a model must learn is how
+fine-scale structure in $a$ sets the effective, large-scale response, as
+in homogenization. Resolving fine output frequencies matters much less.
+
+%=====================================================================
+\section{Finding 3: rough inputs make the target easier, but FNO skill
+collapses faster}
+\label{sec:skill}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_skill.pdf}
+\caption{Left and center: each model's error divided by the error of a
+predictor that outputs the mean training pressure (three-seed means).
+Right: the mean-field predictor's error, which falls as shorter
+correlation lengths homogenize the pressure.}
+\label{fig:skill}
+\end{figure}
+
+Why does U-Net's raw error \emph{decrease} on rougher inputs? As $\ell$
+shrinks, the coefficient averages out over the domain and the pressure
+approaches a deterministic, homogenized profile, so the target becomes
+more predictable. A predictor that ignores its input and outputs the mean
+training pressure measures this. Its relative error falls from 0.37 to
+0.074 on smooth inputs and from 0.45 to 0.079 on two-valued inputs
+(Figure~\ref{fig:skill}, right). This analysis was added after the
+preregistered ones.
+
+Dividing each model's error by this baseline gives the share of
+field-to-field variation it fails to capture
+(Figure~\ref{fig:skill}, left and center). On this scale \emph{both}
+architectures lose skill on rough inputs. U-Net's falling raw error reflects
+the easier target, not better modeling. The rates differ sharply.
+On smooth inputs, \FNOt's normalized error grows from 1.1\% to 18.1\%, a
+16-fold increase, while U-Net's grows from 3.2\% to 7.8\%, a 2.4-fold
+increase. On two-valued inputs the growth is 15-fold and 7.6-fold. The
+reversal of Finding~1 is therefore the difference between a slow and a
+fast loss of skill on a target that is itself getting easier.
+
+%=====================================================================
+\section{Finding 4: only the FNO transfers across grid resolutions}
+\label{sec:grid}
+
+All 132 trained models were applied unchanged to the $128^2$ and $256^2$
+versions of the test inputs. Both FNOs transfer, with mean errors between
+0.0073 and 0.021 across all ten distributions and both finer grids. That is at
+most 2.5 times their training-grid error, and sometimes lower. U-Net does not transfer, with errors between 0.45
+and 19.7, because its kernels span a fixed number of grid points and so
+cover a smaller physical region on a finer grid \cite{kovachki}. The trade-off
+is thus two-sided. U-Net is more accurate on rough inputs at the training
+resolution, and the FNO is the only one of the two that can be queried at a
+different resolution.
+
+%=====================================================================
+\section{Implications}
+
+\paragraph{Choosing a surrogate.}
+In our setting, the correlation length of the permeability relative to the
+domain predicts which architecture is more accurate. At $\ell=0.4$ the FNO is
+clearly better, and at $\ell\le0.05$ U-Net is clearly better. Between
+$\ell\approx0.2$ and $0.1$ lies a transition zone where the two are
+comparable on average. If the application requires evaluation
+at resolutions other than the training grid, only the FNO is usable without
+retraining or resampling.
+
+\paragraph{Designing benchmarks.}
+Because the ranking reverses within a single decade of correlation
+lengths, a benchmark with a single permeability distribution can support
+either conclusion. Raw errors across distributions also confound target
+difficulty with model skill, since rougher inputs can lower one model's error
+while its skill worsens. We recommend that operator-learning benchmarks for
+heterogeneous media report results at several correlation lengths and
+include a trivial baseline such as the mean-field predictor.
+
+\paragraph{Improving the FNO.}
+Since the FNO's residual deficit lies at low frequencies, adding more modes is
+the wrong remedy. Fine-scale features must instead be aggregated into the
+effective large-scale response. Local multiscale paths of the kind a U-Net
+provides are a natural candidate, for example convolutional branches inside
+Fourier layers. Our results predict that such hybrids should close the gap
+on rough inputs, which a mode increase does not.
+
+\paragraph{Scope.}
+The models differ in size (U-Net has 2.3 times the parameters of \FNOtt),
+and the study uses one training-set size and three seeds per distribution.
+The stopping rule was revised after a pilot. The field-by-field and
+per-seed consistency of the reversal makes it unlikely to be an artifact of
+that choice.
+
+%=====================================================================
+\section{Conclusion}
+The relative accuracy of FNO and U-Net surrogates for Darcy flow is not
+fixed. It reverses as the permeability's correlation length shrinks from
+two-fifths to a fortieth of the domain. At the extremes the FNO or U-Net is
+better on essentially every test field, for smooth and discontinuous
+coefficients alike. The FNO's deficit on rough inputs survives the removal
+of spectral truncation and sits in the large-scale pressure. Once target
+difficulty is accounted for, it reflects a much faster loss of skill than
+U-Net's. Architecture comparisons for heterogeneous media should therefore
+be reported as a function of input scale, not as a single number.
+
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{1pt}
+\bibitem{li} Z.~Li, N.~Kovachki, K.~Azizzadenesheli, B.~Liu, K.~Bhattacharya,
+A.~Stuart, A.~Anandkumar. Fourier neural operator for parametric partial
+differential equations. \emph{ICLR}, 2021.
+\bibitem{raonic} B.~Raoni\'c, R.~Molinaro, T.~De~Ryck, T.~Rohner, F.~Bartolucci,
+R.~Alaifari, S.~Mishra, E.~de~B\'ezenac. Convolutional neural operators for
+robust and accurate learning of PDEs. \emph{NeurIPS}, 2023.
+\bibitem{ronneberger} O.~Ronneberger, P.~Fischer, T.~Brox. U-Net: Convolutional
+networks for biomedical image segmentation. \emph{MICCAI}, 2015.
+\bibitem{kovachki} N.~Kovachki, Z.~Li, B.~Liu, K.~Azizzadenesheli,
+K.~Bhattacharya, A.~Stuart, A.~Anandkumar. Neural operator: Learning maps
+between function spaces with applications to PDEs. \emph{JMLR} 24, 2023.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,9 @@
+data/
+runs/
+results_reproduced/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+paper/*.aux
+paper/*.log
+paper/*.out

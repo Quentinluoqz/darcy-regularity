@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "family": "piecewise",
+   "ell": 0.4,
+   "mean_field_relative_l2": 0.4454880068038443,
+   "test_file_sha256": "7086a25efbd8b32c4b2d18353fa3ed5a8efbab2bc34707ee1377ca8da2859b18"
+  },
+  {
+   "family": "piecewise",
+   "ell": 0.2,
+   "mean_field_relative_l2": 0.29971600078151756,
+   "test_file_sha256": "89eacecab7daddef3a4c0a27cf3ebd6e8293efbd059c9017adf3d1496c404ed0"
+  },
+  {
+   "family": "piecewise",
+   "ell": 0.1,
+   "mean_field_relative_l2": 0.20004930053074296,
+   "test_file_sha256": "0b70dbe66165bf8efd50d58b6ca6b7c585e91a1787a89368884dc2f7d2255ed1"
+  },
+  {
+   "family": "piecewise",
+   "ell": 0.05,
+   "mean_field_relative_l2": 0.13037360241965096,
+   "test_file_sha256": "42a6c62dc04399d7c2e77eb2f8451af1802c5ae2764dbe2da5795c7beac0e716"
+  },
+  {
+   "family": "piecewise",
+   "ell": 0.025,
+   "mean_field_relative_l2": 0.07906136918875963,
+   "test_file_sha256": "1c537474b1f00983c16c444036c12857f6ea3c8c36380841e0398ce43e06429e"
+  },
+  {
+   "family": "smooth",
+   "ell": 0.4,
+   "mean_field_relative_l2": 0.37162377628649407,
+   "test_file_sha256": "4bb57844a17a3e13f4abc8a9e21a19fa1cd76ca9fd7308cf60c883ac9c5b2593"
+  },
+  {
+   "family": "smooth",
+   "ell": 0.2,
+   "mean_field_relative_l2": 0.2663339572830344,
+   "test_file_sha256": "31b0ac9cbb3387984d7262c6f7e75e05cafc026f0969666a16f2d75ac6d6b40d"
+  },
+  {
+   "family": "smooth",
+   "ell": 0.1,
+   "mean_field_relative_l2": 0.1840806411249836,
+   "test_file_sha256": "28e15118c6f95d6b95c51081f0f34a9eaa8946deeac6e92be6bc60d3329532a8"
+  },
+  {
+   "family": "smooth",
+   "ell": 0.05,
+   "mean_field_relative_l2": 0.1212225165282782,
+   "test_file_sha256": "b924f336fa700fbae08307891116559a568c33c428b694ab4bbd4a1e1bcd55e9"
+  },
+  {
+   "family": "smooth",
+   "ell": 0.025,
+   "mean_field_relative_l2": 0.07408260893763581,
+   "test_file_sha256": "a37afaaef67ba45d5f5a5314f43a87bd14120710709d18ee770a67d119114b40"
+  }
+ ]
+}
