@@ -26,7 +26,7 @@ of the permeability. We train both on ten paired input distributions whose
 correlation length $\ell$ ranges from 0.4 to 0.025, using smooth and
 piecewise-constant coefficients. At $\ell=0.4$ the FNO is more accurate than
 U-Net on every one of 200 smooth test fields. At $\ell=0.025$ U-Net is more
-accurate on every one. The same reversal occurs with coefficient jumps, in
+accurate on 199 of them. The same reversal occurs with coefficient jumps, in
 every training seed, and the crossover lies between $\ell\approx0.2$ and
 $0.1$. The FNO's disadvantage does not come from spectral truncation. A
 32-mode FNO that keeps every Fourier coefficient on the training grid closes
@@ -69,9 +69,10 @@ gap. What remains is error in the large-scale pressure.
 (Section~\ref{sec:skill}). Normalizing by a trivial mean-field predictor
 separates target difficulty from model skill. On smooth inputs the FNO's
 relative skill degrades about seven times more than U-Net's.
-\item \textbf{The FNO alone transfers across grids} (Section~\ref{sec:grid}).
-Applied unchanged to $4\times$ finer grids, both FNOs keep their accuracy,
-while U-Net fails.
+\item \textbf{Only the FNO can be queried directly on finer grids}
+(Section~\ref{sec:grid}). Applied unchanged to $4\times$ finer grids, both
+FNOs remain accurate, while U-Net fails. We do not test the alternative
+of running U-Net on the training grid and interpolating its output.
 \end{enumerate}
 
 %=====================================================================
@@ -260,18 +261,23 @@ reversal of Finding~1 is therefore the difference between a slow and a
 fast loss of skill on a target that is itself getting easier.
 
 %=====================================================================
-\section{Finding 4: only the FNO transfers across grid resolutions}
+\section{Finding 4: only the FNO can be queried directly on finer grids}
 \label{sec:grid}
 
 All 132 trained models were applied unchanged to the $128^2$ and $256^2$
-versions of the test inputs. Both FNOs transfer, with mean errors between
+versions of the test inputs. Both FNOs remain accurate, with mean errors between
 0.0073 and 0.021 across all ten distributions and both finer grids. That is at
-most 2.5 times their training-grid error, and sometimes lower. U-Net does not transfer, with errors between 0.45
+most 2.5 times their training-grid error, and sometimes lower. U-Net fails when applied directly, with errors between 0.45
 and 19.7, because its kernels span a fixed number of grid points and so
-cover a smaller physical region on a finer grid \cite{kovachki}. The trade-off
-is thus two-sided. U-Net is more accurate on rough inputs at the training
-resolution, and the FNO is the only one of the two that can be queried at a
-different resolution.
+cover a smaller physical region on a finer grid \cite{kovachki}.
+
+This result is limited to direct evaluation. It shows that the FNO can be
+applied at a resolution it was not trained on and U-Net cannot. It does not
+show that U-Net is unusable on finer grids. Because the pressure is smooth
+even for rough inputs (Section~\ref{sec:modes}), a natural alternative is to
+run U-Net on the $64^2$ restriction of the input and interpolate its
+prediction to the finer grid. We did not evaluate this baseline, so the
+practical value of the FNO's resolution-independent inference remains open.
 
 %=====================================================================
 \section{Implications}
@@ -281,9 +287,10 @@ In our setting, the correlation length of the permeability relative to the
 domain predicts which architecture is more accurate. At $\ell=0.4$ the FNO is
 clearly better, and at $\ell\le0.05$ U-Net is clearly better. Between
 $\ell\approx0.2$ and $0.1$ lies a transition zone where the two are
-comparable on average. If the application requires evaluation
-at resolutions other than the training grid, only the FNO is usable without
-retraining or resampling.
+comparable on average. If the application requires predictions at
+resolutions other than the training grid, only the FNO can be queried there
+directly. Whether that beats interpolating a U-Net's training-grid prediction
+was not tested here.
 
 \paragraph{Designing benchmarks.}
 Because the ranking reverses within a single decade of correlation
