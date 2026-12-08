@@ -75,7 +75,9 @@ will not match the archived errors bit for bit.
 
 ## Provenance
 
-This repository is a compact rewrite of the original study pipeline, which also handled
+The study was first run on [learning-pdes](https://github.com/Quentinluoqz/learning-pdes),
+a general toolkit for neural-operator experiments on parametric PDEs (now archived).
+This repository is a compact rewrite of that study pipeline, which also handled
 Colab and Google Drive orchestration. The rewritten code was checked against the archived
 artifacts. It regenerates the stored data to float32 precision. Its models reproduce the
 archived per-field errors of all 132 checkpoints, and the analysis reproduces the archived
