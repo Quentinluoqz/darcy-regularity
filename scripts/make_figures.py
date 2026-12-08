@@ -54,6 +54,7 @@ def reversal(s: dict, out: Path) -> None:
         length_axis(ax, lengths)
     fig.tight_layout()
     fig.savefig(out / "fig_reversal.pdf")
+    fig.savefig(out / "fig_reversal.png", dpi=200)  # README preview
     plt.close(fig)
 
 

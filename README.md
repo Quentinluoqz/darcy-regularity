@@ -6,6 +6,8 @@ rough.
 
 **Paper:** [paper/paper.pdf](paper/paper.pdf)
 
+![Mean test error of each model and the share of test fields where U-Net beats the FNO, across correlation lengths](paper/figures/fig_reversal.png)
+
 ## Findings
 
 Both models learn the map from log permeability to pressure on a 64² grid. Ten input
@@ -14,7 +16,7 @@ correlation lengths, ℓ ∈ {0.4, 0.2, 0.1, 0.05, 0.025}. All models are tested
 200 fields per distribution.
 
 1. **The ranking reverses.** At ℓ = 0.4 the 12-mode FNO has a third of U-Net's error.
-   At ℓ = 0.025 U-Net is more accurate on 100% (smooth) and 98% (two-valued) of the test
+   At ℓ = 0.025 U-Net is more accurate on 199 of 200 (smooth) and 195 of 200 (two-valued) test
    fields. The reversal holds in every training seed.
 2. **Spectral truncation is not the main cause.** A 32-mode FNO keeps essentially the
    full spectrum of the training grid. It recovers only 17–35% of the gap, and most of its
@@ -22,9 +24,10 @@ correlation lengths, ℓ ∈ {0.4, 0.2, 0.1, 0.05, 0.025}. All models are tested
 3. **Rough inputs make the target easier, but FNO skill collapses faster.** Measured
    against a mean-field predictor, the FNO's normalized error grows 16-fold from ℓ = 0.4
    to 0.025, while U-Net's grows 2.4-fold (smooth inputs).
-4. **Only the FNO transfers across grids.** Evaluated zero-shot on 128² and 256² grids,
-   the FNOs stay within 2.5× of their training-grid error. U-Net fails, with errors of
-   0.45 to 19.7.
+4. **Only the FNO can be queried directly on finer grids.** Applied unchanged to 128² and
+   256² inputs, the FNOs stay within 2.5× of their training-grid error, while U-Net fails
+   (errors of 0.45 to 19.7). The paper does not test the simpler alternative of running
+   U-Net on the 64² grid and interpolating its output.
 
 ## Reproduce the paper's numbers (seconds, CPU)
 
@@ -78,3 +81,7 @@ artifacts. It regenerates the stored data to float32 precision. Its models repro
 archived per-field errors of all 132 checkpoints, and the analysis reproduces the archived
 statistics exactly. Details are in [docs/protocol.md](docs/protocol.md). The checkpoints
 themselves (about 7 GB) are not included.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
